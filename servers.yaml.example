@@ -1,0 +1,20 @@
+telegram:
+  bot_token: "TU_BOT_TOKEN"
+  chat_id: "TU_CHAT_ID"
+
+obsidian:
+  vault_path: "/ruta/a/tu/vault/Obsidian"
+  note_path: "Infra/Estado actual.md"
+
+servers:
+  - name: Mi Servidor
+    host: 1.2.3.4
+    checks:
+      - type: ssh
+        port: 22
+        timeout: 5
+      - type: docker
+        containers: [container1, container2]
+      - type: http
+        url: https://ejemplo.com
+        status: 200
