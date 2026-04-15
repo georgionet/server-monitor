@@ -1,12 +1,12 @@
 # server-monitor
 
-CLI en Python que monitorea servidores, actualiza una nota en Obsidian con el estado y envia alertas por Telegram cuando algo falla.
+CLI en Python que monitorea servidores y envia alertas por Telegram. Tambien responde al comando `/status` desde Telegram para ver el estado en tiempo real.
 
 ## Que hace
 
 - Checkea servidores via SSH, Docker, HTTP y puertos TCP
-- Genera una tabla de estado en el Obsidian vault
-- Manda alertas por Telegram solo cuando hay fallos
+- Manda alertas por Telegram cuando algo falla
+- Bot interactivo: manda `/status` por Telegram y recibe el estado al instante
 
 ## Uso
 
@@ -17,18 +17,22 @@ pip install -r requirements.txt
 # Copiar config y editar con tus datos
 cp servers.yaml.example servers.yaml
 
-# Checkear servidores
+# Checkear servidores desde terminal
 python main.py check
 
-# Checkear + actualizar Obsidian
-python main.py check --update-vault
-
-# Checkear + alertas Telegram
+# Checkear + alertas Telegram si hay fallos
 python main.py check --alert
 
-# Todo junto
-python main.py check --update-vault --alert
+# Iniciar bot (escucha /status por Telegram)
+python main.py bot
 ```
+
+## Comandos de Telegram
+
+| Comando | Descripcion |
+|---------|-------------|
+| `/status` | Ver estado de todos los servidores |
+| `/help` | Lista de comandos |
 
 ## Configuracion (`servers.yaml`)
 
@@ -36,10 +40,6 @@ python main.py check --update-vault --alert
 telegram:
   bot_token: "TU_TOKEN"
   chat_id: "TU_CHAT_ID"
-
-obsidian:
-  vault_path: "/ruta/al/vault"
-  note_path: "Infra/Estado actual.md"
 
 servers:
   - name: Mi Servidor

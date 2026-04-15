@@ -2,10 +2,6 @@ telegram:
   bot_token: "TU_BOT_TOKEN"
   chat_id: "TU_CHAT_ID"
 
-obsidian:
-  vault_path: "/ruta/a/tu/vault/Obsidian"
-  note_path: "Infra/Estado actual.md"
-
 servers:
   - name: Mi Servidor
     host: 1.2.3.4

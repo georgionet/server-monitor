@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 from monitor.cli import parse_args
-from monitor.config import load_config, get_servers, get_telegram_config, get_obsidian_config
+from monitor.config import load_config, get_servers, get_telegram_config
 from monitor.checks import run_checks
-from monitor.obsidian import update_note
-from monitor.telegram import send_failed_alerts
+from monitor.telegram import send_failed_alerts, poll_messages
 
 
 def print_results(results):
@@ -20,7 +19,7 @@ def main():
     args = parse_args()
 
     if not args.command:
-        print("Usa 'check' o 'update'. Ejecuta con --help para mas info.")
+        print("Usa 'check' o 'bot'. Ejecuta con --help para mas info.")
         return
 
     config = load_config(args.config)
@@ -34,15 +33,6 @@ def main():
 
         print_results(results)
 
-        if args.update_vault:
-            obsidian_cfg = get_obsidian_config(config)
-            path = update_note(
-                obsidian_cfg.get("vault_path", ""),
-                obsidian_cfg.get("note_path", "Infra/Estado actual.md"),
-                results,
-            )
-            print(f"Vault actualizado: {path}")
-
         if args.alert:
             telegram_cfg = get_telegram_config(config)
             if send_failed_alerts(telegram_cfg, results):
@@ -50,19 +40,20 @@ def main():
             else:
                 print("Sin fallos para alertar")
 
-    elif args.command == "update":
-        results = []
-        for server in servers:
-            result = run_checks(server)
-            results.append(result)
+    elif args.command == "bot":
+        telegram_cfg = get_telegram_config(config)
 
-        obsidian_cfg = get_obsidian_config(config)
-        path = update_note(
-            obsidian_cfg.get("vault_path", ""),
-            obsidian_cfg.get("note_path", "Infra/Estado actual.md"),
-            results,
+        def on_status():
+            results = []
+            for server in servers:
+                results.append(run_checks(server))
+            return results
+
+        poll_messages(
+            telegram_cfg["bot_token"],
+            telegram_cfg["chat_id"],
+            on_status,
         )
-        print(f"Vault actualizado: {path}")
 
 
 if __name__ == "__main__":

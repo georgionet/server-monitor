@@ -18,7 +18,3 @@ def get_servers(config):
 
 def get_telegram_config(config):
     return config.get("telegram", {})
-
-
-def get_obsidian_config(config):
-    return config.get("obsidian", {})
